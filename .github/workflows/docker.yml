@@ -75,20 +75,17 @@ jobs:
             -e NODE_TOKEN=smoke-test-token-1234 \
             -v ppdata:/data \
             "$IMAGE@${{ needs.build.outputs.digest }}"
+          # /status does NOT trigger the lazy boot, so this proves the
+          # entrypoint auto-kick brought the node up without external requests.
           ok=0
-          for i in $(seq 1 40); do
-            if curl -fsS http://127.0.0.1:8080/healthz; then ok=1; break; fi
-            sleep 2
-          done
-          echo "--- waiting for gateway readiness (informational) ---"
-          ready=0
           for i in $(seq 1 90); do
-            body=$(curl -sS --max-time 10 http://127.0.0.1:8080/health || true)
-            if printf '%s' "$body" | grep -q '"ok":true'; then ready=1; printf '%s\n' "$body"; break; fi
-            if [ $((i % 15)) -eq 0 ]; then printf 'still booting (%ss): %s\n' "$((i*2))" "$(printf '%s' "$body" | head -c 200)"; fi
+            st=$(curl -sS --max-time 5 http://127.0.0.1:8080/status || true)
+            if printf '%s' "$st" | grep -q '"gateway": true'; then ok=1; break; fi
             sleep 2
           done
-          echo "ready=$ready"
+          echo "--- /health (informational) ---"
+          curl -sS --max-time 60 http://127.0.0.1:8080/health | head -c 2000 || true
+          echo
           echo "--- logs ---"
           docker logs pp || true
           echo "--- maint log ---"
