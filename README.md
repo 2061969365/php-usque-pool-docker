@@ -89,5 +89,6 @@ docker build -t php-usque-pool .
 
 ## 注意
 
+- 模板本身是懒启动：收到首个 `/healthz` 或 `/health` 请求才拉起隧道和网关。镜像入口会自动在容器内请求一次 `/healthz`，所以容器起来后无需手动触发；`/status` 不会触发启动。
 - 容器以 root 启动入口脚本，随后 nginx/php-fpm 以非 root 运行；入口会修正 `/data` 属主，宿主机目录挂载也可用。
 - 建议显式设置 `NODE_TOKEN`。

@@ -23,5 +23,19 @@ chown -R www-data:www-data "$LOG_DIR" 2>/dev/null || true
 
 envsubst '${PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
 
+# This template boots lazily on the first HTTP request (/healthz or /health).
+# Kick it once from inside the container so a fresh pod comes up on its own,
+# even when nothing external probes it yet.
+(
+    i=0
+    while [ "$i" -lt 120 ]; do
+        if php -r '$p=getenv("PORT")?:"8080"; $r=@file_get_contents("http://127.0.0.1:$p/healthz"); exit($r===false?1:0);'; then
+            exit 0
+        fi
+        i=$((i + 1))
+        sleep 1
+    done
+) &
+
 php-fpm -D
 exec nginx -g 'daemon off;'
