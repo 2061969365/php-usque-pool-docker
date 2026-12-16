@@ -1084,7 +1084,10 @@ function start_usque_slot(int $slot, bool $forceRotate = false): array
         return ['ok' => false, 'reason' => $acq['reason'] ?? 'config error'];
     }
 
-    $attempts = [' -d 1.1.1.1', ' --local-dns'];
+    // usque defaults to MASQUE over QUIC (UDP). On TCP-only egress networks use
+    // HTTP/2 over TCP+TLS instead; USQUE_HTTP2=0 forces QUIC.
+    $h2 = setting('USQUE_HTTP2', '1') !== '0' ? ' --http2' : '';
+    $attempts = [$h2 . ' -d 1.1.1.1', $h2 . ' --local-dns', $h2 . ' -l --system-dns'];
     $lastErr = '';
     foreach ($attempts as $idx => $extra) {
         if ($idx > 0) {

@@ -49,6 +49,7 @@ docker compose up -d
 | `LOG_DIR` | `/data/.zen` | 数据、日志、隧道状态目录 |
 | `USQUE_LIVE_TUNNELS` | `4` | 活跃隧道数（1–4） |
 | `USQUE_POOL_SIZE` | `3` | 备用预热池大小（0–6） |
+| `USQUE_HTTP2` | `1` | `1`=usque 走 HTTP/2 over TCP+TLS（仅 TCP 出站也能用）；`0`=强制 QUIC/UDP |
 | `USQUE_REG_INTERVAL_SEC` | `15` | 注册/补池间隔秒 |
 | `DUP_PREFIX_PAUSE_SEC` | `300` | 重复前缀熔断暂停秒 |
 | `PUBLIC_URL` | 自动学习 | 对外访问地址 |

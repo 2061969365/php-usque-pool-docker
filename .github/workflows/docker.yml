@@ -41,7 +41,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=ref,event=tag
             type=sha,format=short
-            type=raw,value=2026.12.15.1,enable={{is_default_branch}}
+            type=raw,value=2026.12.15.2-h2,enable={{is_default_branch}}
 
       - name: Build and push
         id: build
