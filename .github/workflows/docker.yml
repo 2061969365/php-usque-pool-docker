@@ -80,11 +80,19 @@ jobs:
             if curl -fsS http://127.0.0.1:8080/healthz; then ok=1; break; fi
             sleep 2
           done
-          echo "--- /health (informational) ---"
-          curl -sS --max-time 60 http://127.0.0.1:8080/health | head -c 2000 || true
-          echo
+          echo "--- waiting for gateway readiness (informational) ---"
+          ready=0
+          for i in $(seq 1 90); do
+            body=$(curl -sS --max-time 10 http://127.0.0.1:8080/health || true)
+            if printf '%s' "$body" | grep -q '"ok":true'; then ready=1; printf '%s\n' "$body"; break; fi
+            if [ $((i % 15)) -eq 0 ]; then printf 'still booting (%ss): %s\n' "$((i*2))" "$(printf '%s' "$body" | head -c 200)"; fi
+            sleep 2
+          done
+          echo "ready=$ready"
           echo "--- logs ---"
           docker logs pp || true
+          echo "--- maint log ---"
+          docker exec pp sh -c 'tail -n 80 /data/.zen/maint-worker.log 2>/dev/null || true' || true
           echo "--- assets ---"
           docker exec pp ls -l /data/.zen/usque /data/.zen/opencode2api || true
           running=$(docker inspect -f '{{.State.Running}}' pp)
