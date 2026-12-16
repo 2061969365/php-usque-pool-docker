@@ -1,0 +1,19 @@
+services:
+  php-usque-pool:
+    image: ghcr.io/2061969365/php-usque-pool-docker:latest
+    build: .
+    container_name: php-usque-pool
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      NODE_TOKEN: "${NODE_TOKEN:?set NODE_TOKEN in .env}"
+      USQUE_LIVE_TUNNELS: "4"
+      USQUE_POOL_SIZE: "3"
+      LOG_DIR: /data/.zen
+    volumes:
+      - php-usque-data:/data
+    restart: unless-stopped
+
+volumes:
+  php-usque-data:
