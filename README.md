@@ -5,7 +5,7 @@ zen-node `php-usque-pool` 单文件部署的 Docker 镜像：`opencode2api` 匿�
 - 镜像：`ghcr.io/2061969365/php-usque-pool-docker:latest`
 - 架构：`linux/amd64`
 - 基线：`php:8.4-fpm-bookworm` + nginx（并发处理、SSE 直通）
-- 内置：`usque`（zen-node-assets `v2026.12.02`）、`opencode2api v1.5.2-o2a.1`，按固定 sha256 校验
+- 内置：`usque`（zen-node-assets `v2026.12.02`）、`opencode2api v1.5.2-mcp2`，按固定 sha256 校验
 
 ## 快速开始
 
